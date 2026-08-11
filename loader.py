@@ -1,8 +1,8 @@
 import json
-from pareser import Function_definition
-from pareser import Prompt
+from parser import Function_definition, Prompt
+ 
 
-def load_function(json_file: str) -> list[Function_definition]:
+def load_functions(json_file: str) -> list[Function_definition]:
     with open(json_file, "r") as file:
         data = json.load(file)
 

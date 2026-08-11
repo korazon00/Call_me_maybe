@@ -1,6 +1,11 @@
 from pydantic import BaseModel
 import json
 
+
+class ParserError(Exception):
+	pass
+
+
 class Parameters(BaseModel):
 	type: str
 
@@ -27,9 +32,3 @@ data = {
 		"type": "string"
 	}
 }
-
-function = Function_definition.model_validate(data)
-
-function = Function_definition(**data)
-
-print(function.description)
