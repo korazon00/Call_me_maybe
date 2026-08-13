@@ -1,35 +1,9 @@
-from pydantic import BaseModel
+from llm_sdk.llm_sdk import Small_LLM_Model
 
+model = Small_LLM_Model()
 
-class Parameters(BaseModel):
-    type: str
+text = "how are you"
 
+input_ids = model.encode(text)
 
-class Function_definition(BaseModel):
-    name: str
-    description: str
-    parameters: dict[str, Parameters]
-    returns: Parameters
-
-
-data = {
-    "name": "fn_add_numbers",
-    "description": "Add two numbers together and return their sum.",
-    "parameters": {
-        "a": {
-            "type": "number"
-        },
-        "b": {
-            "type": "number"
-        }
-    },
-    "returns": {
-        "type": "number"
-    }
-}
-
-function = Function_definition.model_validate(data)
-
-print(function.name)
-print(function.parameters["a"].type)
-print(function.returns.type)
+print(input_ids)
