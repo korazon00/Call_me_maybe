@@ -16,3 +16,12 @@ def generate(model, prompt: str, max_token: int = 20):
         ids.append(next_token_id)
 
     return model.decode(ids)
+
+def get_token_id(model, token: str) -> int:
+    ids = model.encode(token)
+    if len(ids[0]) != 1:
+        raise ValueError(f"{token} is not a single token")
+    return ids[0][0].item()
+
+def select_allowed_token(logits: List[float], allowed_token: int) -> int:
+    return allowed_token

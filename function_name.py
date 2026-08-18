@@ -1,0 +1,88 @@
+import numpy as np
+
+class func_name_generator():
+    def __init__(self, model, functions, question):
+        self.model = model
+        self.functions = functions
+        self.question = question
+
+        self.functions_token = [
+            np.array(model.encode(function.name))[0]
+            for function in functions
+        ]
+
+
+    def build_prompt(self):
+        prompt = '''
+You are a function selector.
+
+Your task:
+- Read the user request.
+- Choose the BEST function.
+- Return ONLY the function name.
+- Do not explain anything.
+- If no function matches, return: NONE
+
+Available functions: '''
+        for function in self.functions:
+            prompt += f"\n{function.name}: {function.description}"
+
+        prompt += f"\nquestion: {self.question}"
+        prompt += "\nfunction : "
+
+        return prompt
+
+    def encode_prompt(self, prompt):
+        return self.model.encode(prompt)[0].tolist()
+
+    def get_next_token(self, input_ids, generated):
+        logits = self.model.get_logits_from_input_ids(input_ids)
+
+        allowed_tokens = self.get_allowed_tokens(generated)
+
+        if not allowed_tokens:
+            return None
+
+        return max(
+            allowed_tokens,
+            key=lambda token_id: logits[token_id]
+        )
+
+    def get_allowed_tokens(self, generated):
+        allowed_tokens = []
+
+        for tokens in self.functions_token:
+
+            if np.array_equal(tokens[:len(generated)], generated):
+
+                if len(tokens) > len(generated):
+                    next_token = tokens[len(generated)]
+
+                    if next_token not in allowed_tokens:
+                        allowed_tokens.append(next_token)
+
+        return allowed_tokens
+
+    def generate(self):
+        prompt = self.build_prompt()
+        ids = self.encode_prompt(prompt)
+
+        generated = []
+
+        while True:
+            next_token = self.get_next_token(ids, generated)
+
+            if next_token is None:
+                return "NONE"
+
+            next_token = int(next_token)
+
+            ids.append(next_token)
+            generated.append(next_token)
+
+            for tokens, function in zip(
+                self.functions_token,
+                self.functions
+            ):
+                if np.array_equal(tokens, generated):
+                    return function.name
