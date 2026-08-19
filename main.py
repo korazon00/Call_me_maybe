@@ -2,7 +2,9 @@ from llm_sdk import Small_LLM_Model
 from loader import load_functions, parse_prompt
 from build_prompt import build_prompt
 from generator import generate, get_token_id, select_allowed_token
-from function_name import func_name_generator
+from function_name import Func_name_generator
+from params_generate import Generate_params
+from get_function import get_function
 from rich import print
 
 
@@ -27,8 +29,14 @@ logits = model.get_logits_from_input_ids(ids)
 # print(model.decode(token_id)                                                        )
 # print(token_id)
 
-gen = func_name_generator(model, functions, prompts[0])
+gen = Func_name_generator(model, functions, prompts[0])
 
 prooompt = gen.build_prompt()
 name = gen.generate()
-print(name)
+# print(name)
+fn = get_function(name, functions)
+
+gen_param = Generate_params(model, fn, prompts[0])
+params_prompt = gen_param.build_prompt()
+# print(params_prompt)
+print(gen_param.generate())

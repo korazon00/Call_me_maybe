@@ -1,6 +1,6 @@
 import numpy as np
 
-class func_name_generator():
+class Func_name_generator():
     def __init__(self, model, functions, question):
         self.model = model
         self.functions = functions
@@ -27,7 +27,7 @@ Available functions: '''
         for function in self.functions:
             prompt += f"\n{function.name}: {function.description}"
 
-        prompt += f"\nquestion: {self.question}"
+        prompt += f"\nquestion: {self.question.prompt}"
         prompt += "\nfunction : "
 
         return prompt
