@@ -5,6 +5,7 @@ from generator import generate, get_token_id, select_allowed_token
 from function_name import Func_name_generator
 from params_generate import Generate_params
 from get_function import get_function
+import numpy as np
 from rich import print
 
 
@@ -39,4 +40,11 @@ fn = get_function(name, functions)
 gen_param = Generate_params(model, fn, prompts[0])
 params_prompt = gen_param.build_prompt()
 # print(params_prompt)
-print(gen_param.generate())
+# print(gen_param.generate())
+
+for digit in "0123456789":
+    print(digit, np.array(model.encode(digit))[0])
+
+print("23:", np.array(model.encode("23"))[0])
+print("265:", np.array(model.encode("265"))[0])
+print("345:", np.array(model.encode("345"))[0])

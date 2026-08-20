@@ -80,6 +80,9 @@ Available functions: '''
             ids.append(next_token)
             generated.append(next_token)
 
+
+            print(np.array(self.model.encode("{"))[0])
+
             for tokens, function in zip(
                 self.functions_token,
                 self.functions
