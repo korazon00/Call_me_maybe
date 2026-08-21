@@ -57,7 +57,7 @@ Function:
 
 
     def encode_prompt(self, prompt):
-        return self.model.encode(prompt)[0].tolist()
+        return np.array(self.model.encode(prompt)[0]).tolist()
 
     def select_token(self, logits, allowed_tokens):
         return max(
@@ -65,9 +65,15 @@ Function:
         )
 
     def get_next_token(self, input_ids, allowed_tokens):
-        logits = self.model.get_logits_from_input_ids(input_ids)
-        return self.select_token(logits, allowed_tokens)
 
+        logits = self.model.get_logits_from_input_ids(
+            input_ids
+        )
+
+        return self.select_token(
+            logits,
+            allowed_tokens
+        )
 
     def get_next_parameter_tokens(self, generated):
         allowed_tokens = []
@@ -117,10 +123,34 @@ Function:
 
         return []
 
+    def has_remaining_parameters(self):
+        return len(self.finished_parameters) < len(self.function.parameters)
+
     def get_value_allowed_tokens(self):
-        parameter_type = self.function.parameters[self.current_parameter].type
+
+        parameter_type = self.function.parameters[
+            self.current_parameter
+        ].type
+
         if parameter_type == "number":
-            return self.get_number_tokens()
+
+            allowed_tokens = self.get_number_tokens()
+
+            if self.has_remaining_parameters():
+                comma = np.array(
+                    self.model.encode(",")
+                )[0].tolist()
+
+                allowed_tokens.extend(comma)
+
+            else:
+                end = np.array(
+                    self.model.encode("}")
+                )[0].tolist()
+
+                allowed_tokens.extend(end)
+
+            return allowed_tokens
 
         return []
 
@@ -140,22 +170,53 @@ Function:
     def update_state(self, next_token):
 
         if self.state == State.START:
+
             self.state = State.PARAMETER_NAME
             self.current_parameter_tokens = []
 
         elif self.state == State.PARAMETER_NAME:
+
             self.current_parameter_tokens.append(next_token)
+
             parameter_name = self.get_current_parameter_name()
 
             if parameter_name is not None:
                 self.current_parameter = parameter_name
                 self.state = State.PARAMETER_COLON
 
-            elif self.state == State.PARAMETER_COLON:
-                self.state = State.PARAMETER_VALUE
+        elif self.state == State.PARAMETER_COLON:
 
-            elif self.state == State.PARAMETER_VALUE:
-                pass
+            self.state = State.PARAMETER_VALUE
+
+        elif self.state == State.PARAMETER_VALUE:
+
+            comma = int(
+                np.array(self.model.encode(","))[0][0]
+            )
+
+            end = int(
+                np.array(self.model.encode("}"))[0][0]
+            )
+
+            if next_token == comma:
+                self.finished_parameters.append(
+                    self.current_parameter
+                )
+
+                self.current_parameter = None
+                self.current_parameter_tokens = []
+
+                self.state = State.PARAMETER_NAME
+
+            elif next_token == end:
+                self.finished_parameters.append(
+                    self.current_parameter
+                )
+
+                self.current_parameter = None
+                self.current_parameter_tokens = []
+
+                self.state = State.DONE
 
 
     def get_number_tokens(self):
@@ -174,12 +235,13 @@ Function:
 
 
     def generate(self):
+
         prompt = self.build_prompt()
         ids = self.encode_prompt(prompt)
 
         generated = []
 
-        for _ in range(30):
+        while self.state != State.DONE:
 
             allowed_tokens = self.get_allowed_tokens(
                 self.state,
@@ -187,7 +249,9 @@ Function:
             )
 
             if not allowed_tokens:
-                break
+                raise ValueError(
+                    f"No allowed tokens for state: {self.state}"
+                )
 
             next_token = self.get_next_token(
                 ids,
