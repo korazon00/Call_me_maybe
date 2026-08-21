@@ -263,6 +263,17 @@ Function:
         return allowed_tokens
 
 
+    ############ ==>>>  string
+
+    def get_allowed_sting_token():
+        ...
+
+    def get_string_tokens(self, value: str):
+        return np.array(
+            self.model.encode(f'"{value}')
+        )[0].tolist()
+
+
     def generate(self):
 
         prompt = self.build_prompt()
