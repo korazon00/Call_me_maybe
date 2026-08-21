@@ -78,14 +78,22 @@ Function:
     def get_next_parameter_tokens(self, generated):
         allowed_tokens = []
 
-        for tokens in self.parameter_tokens.values():
+        for name, tokens in self.parameter_tokens.items():
+
+            if name in self.finished_parameters:
+                continue
+
+            generated_array = np.array(generated)
+
+            if len(generated_array) > len(tokens):
+                continue
 
             if np.array_equal(
-                tokens[:len(generated)],
-                generated
+                tokens[:len(generated_array)],
+                generated_array
             ):
-                if len(tokens) > len(generated):
-                    next_token = tokens[len(generated)]
+                if len(tokens) > len(generated_array):
+                    next_token = int(tokens[len(generated_array)])
 
                     if next_token not in allowed_tokens:
                         allowed_tokens.append(next_token)
@@ -136,7 +144,8 @@ Function:
 
             allowed_tokens = self.get_number_tokens()
 
-            if self.has_remaining_parameters():
+            if self.has_next_parameter():
+
                 comma = np.array(
                     self.model.encode(",")
                 )[0].tolist()
@@ -144,6 +153,7 @@ Function:
                 allowed_tokens.extend(comma)
 
             else:
+
                 end = np.array(
                     self.model.encode("}")
                 )[0].tolist()
@@ -206,7 +216,10 @@ Function:
                 self.current_parameter = None
                 self.current_parameter_tokens = []
 
-                self.state = State.PARAMETER_NAME
+                if self.has_unfinished_parameters():
+                    self.state = State.PARAMETER_NAME
+                else:
+                    self.state = State.END
 
             elif next_token == end:
                 self.finished_parameters.append(
@@ -218,6 +231,22 @@ Function:
 
                 self.state = State.DONE
 
+    def has_unfinished_parameters(self):
+        for name in self.function.parameters:
+            if name not in self.finished_parameters:
+                return True
+        return False
+
+    def has_next_parameter(self):
+
+        for name in self.function.parameters:
+            if (
+                name != self.current_parameter
+                and name not in self.finished_parameters
+            ):
+                return True
+
+        return False
 
     def get_number_tokens(self):
         allowed_tokens = []
