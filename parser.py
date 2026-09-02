@@ -18,17 +18,3 @@ class Function_definition(BaseModel):
 class Prompt(BaseModel):
 	prompt: str
 
-
-
-data = {
-	"name": "fn_reverse_string",
-	"description": "Reverse a string and return the reversed result.",
-	"parameters": {
-		"s": {
-		"type": "string"
-		}
-	},
-	"returns": {
-		"type": "string"
-	}
-}

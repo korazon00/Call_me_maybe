@@ -1,4 +1,5 @@
 from typing import List
+import numpy as np
 
 def get_best_token_id(logits : List[float]) -> int:
     return max(
@@ -8,7 +9,7 @@ def get_best_token_id(logits : List[float]) -> int:
 def generate(model, prompt: str, max_token: int = 20):
 
     input_ids = model.encode(prompt)
-    ids = input_ids[0].tolist()
+    ids = np.array(input_ids[0]).tolist()
 
     for _ in range(max_token):
         logits = model.get_logits_from_input_ids(ids)

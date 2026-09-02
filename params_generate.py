@@ -1,308 +1,243 @@
-from typing import List, Any, Dict, Union, Set, Tuple
 import numpy as np
-from enum import Enum
-
-class State(Enum):
-    START = 1
-    PARAMETER_NAME = 2
-    PARAMETER_COLON = 3
-    PARAMETER_VALUE = 4
-    AFTER_VALUE = 5
-    COMMA = 6
-    END = 7
-    DONE = 8
 
 
-class Generate_params():
+class Generate_params:
+
     def __init__(self, model, function, question):
         self.model = model
         self.function = function
         self.question = question
-        self.state = State.START
-        self.current_parameter = None
-        self.current_parameter_tokens = []
-        self.finished_parameters = []
+
+        self.generated_parameters = {}
 
 
-        self.parameter_tokens = {
-            name : np.array(self.model.encode(f'"{name}"'))[0]
-            for name in self.function.parameters
-        }
+
+    def build_prompt(self) -> str:
+
+        return f"""
+            You are a function-calling assistant that
+            extracts the parameters needed to call a function.
+
+            Function:
+            {self.function.name}
+
+            Parameters:
+            {self.function.parameters}
+
+            Description:
+            {self.function.description}
+
+            Example 1:
+
+                User prompt:
+                What is the weather in Tokyo in celsius?
+
+                Parameters:
+                location: "Tokyo"
+                unit: "celsius"
+
+            Example 2:
+
+                User prompt:
+                Replace all digits in "I've 3 apples and 12 oranges" with NUM
+
+                Parameters:
+                source_string: "I've 3 apples and 12 oranges",
+                regex: "\\d+",
+                replacement: "NUM"
+
+            Example 3:
+
+                User prompt:
+                Replace all vowels in 'Hello World' with '#'
+
+                Parameters:
+                source_string: "Hello World"
+                regex: "[aeiouAEIOU]"
+                replacement: "#"
 
 
-    def build_prompt(self):
-        prompt = """
-You are a function parameter extractor.
+            Rules:
 
-Your task:
-    - Read the user request.
-    - Extract the values for the function parameters.
-    - Return ONLY the parameters.
-    - Do not explain anything.
+            - Generate ONLY the parameters.
+            - Use exactly the parameter names from the function.
+            - Extract values from the user prompt.
+            - Do not execute the function.
+            - Do not calculate the function result.
+            - Do not transform input values.
 
-Function:
-    """
+            STRING PARAMETERS:
+            - Extract the original string exactly as it appears in
+            the user prompt.
+            - Do not reverse, modify, escape, or transform the string.
+            - Do not add or remove characters.
+            - Keep punctuation and spaces unchanged.
 
-        prompt += f"\n{self.function.name}"
+            NUMBER PARAMETERS:
+            - Extract the original number from the user prompt.
+            - Do not calculate with the number.
 
-        prompt += "\n\nParameters:"
+            REGEX PARAMETERS:
+            - Generate ONLY the regex pattern needed to match the
+            target described by the user.
+            - The regex must be the simplest exact pattern.
+            - Do not add parentheses.
+            - Do not add capturing groups.
+            - Do not add .* or other unnecessary characters.
+            - Do not add characters before or after the pattern.
+            - Do not copy the actual values found in the source string.
+            - Do not include the replacement value.
+            - Return the regex itself, not a larger expression.
 
-        for name, parameter in self.function.parameters.items():
-            prompt += f"\n{name}: {parameter.type}"
+            IMPORTANT:
+            The regex describes WHAT to match.
+            The replacement describes WHAT the matched text becomes.
+            The source_string is the COMPLETE original text.
 
-        prompt += f"\n\nQuestion: {self.question.prompt}"
-        prompt += "\nArguments (JSON only):"
+            User prompt:
+            {self.question}
+
+            Parameters:
+            """
+
+    def encode_prompt(self, prompt: str) -> list:
+        return np.array(
+            self.model.encode(prompt)[0]).tolist()
+
+    def get_next_token(self, input_ids: list, allowed_tokens: list, type: str) -> int:
+        logits = self.model.get_logits_from_input_ids(input_ids)
+        if type == 'string':
+            return max(
+                range(len(logits)), key=lambda token_id: logits[token_id]
+                )
+        else:
+            return max(
+                allowed_tokens, key=lambda token_id: logits[token_id]
+            )
+
+    def get_allowed_tokens(self, type) ->list:
+        if type == "number":
+            return self.get_number_tokens()
+        
+        if type == "integer":
+            return self.get_integer_tokens()
+        
+        if type == "boolean":
+            return self.get_boolean_tokens()
+
+        if type == "string":
+            return []
+        
+    
+
+    def get_number_tokens(self) -> list[int]:
+        allowed_tokens = []
+
+        for number in "-0123456789.":
+            token = self.model.encode(number)[0].item()
+
+            if token not in allowed_tokens:
+                allowed_tokens.append(token)
+
+        return allowed_tokens
+
+    def get_integer_tokens(self, pos: int = 0) -> list[int]:
+        allowed_tokens = []
+        integers = "-0123456789"
+        
+        if pos:
+            integers = "0123456789"
+
+        for number in integers:
+            token = self.model.encode(number)[0].item()
+
+            if token not in allowed_tokens:
+                allowed_tokens.append(token)
+
+        return allowed_tokens
+
+    def get_string_tokens(self):
+        return []
+    
+    def get_boolean_tokens(self):
+        allowed_tokens = []
+
+        for element in ["true", "false"]:
+            token = self.model.encode(element)[0].item()
+
+            if token not in allowed_tokens:
+                allowed_tokens.append(token)
+
+        return allowed_tokens
+
+    def generate_value(self, parameter_name: str, prompt: str):
+        ids = self.encode_prompt(prompt)
+        param_type = self.function.parameters[parameter_name].type
+        allowed_tokens = self.get_allowed_tokens(param_type)
+        generated = []
+        quote_token = self.model.encode('"')[0].item()
+        started = False
+        len_prompt = len(prompt)
+
+        while (len(generated) < len_prompt):
+            if started:
+                current_allowed = allowed_tokens + [quote_token]
+            else :
+                current_allowed = allowed_tokens
+
+            next_token = self.get_next_token(ids, current_allowed, param_type)
+            print(
+                "TOKEN:",
+                next_token,
+                self.model.decode([next_token])
+            )
+            token_text = self.model.decode([next_token])
+            if '"' in token_text:
+                break
+            if '.' in token_text and param_type == "number":
+                len_prompt = len(generated) + 2
+            ids.append(next_token)
+            generated.append(next_token)
+
+            if param_type == "boolean" and len(generated) == 1:
+                break
+
+            started = True
+
+        value = self.model.decode(generated)
+
+        if param_type in ["integer", "number"]:
+            return float(value)
+
+        if param_type == "boolean":
+            return value.lower() == "true"
+
+        return value.strip("()").lstrip()
+
+    
+    def prompt_editor(self, prompt: str, param_name: str, state: str) -> str:
+        if state == "start":
+            prompt += "{" + f'"{param_name}": "'
+        elif state == "middle":
+            prompt += f', "{param_name}": "'
 
         return prompt
 
 
-    def encode_prompt(self, prompt):
-        return np.array(self.model.encode(prompt)[0]).tolist()
-
-    def select_token(self, logits, allowed_tokens):
-        return max(
-            allowed_tokens, key=lambda token_id : logits[token_id]
-        )
-
-    def get_next_token(self, input_ids, allowed_tokens):
-
-        logits = self.model.get_logits_from_input_ids(
-            input_ids
-        )
-
-        return self.select_token(
-            logits,
-            allowed_tokens
-        )
-
-    def get_next_parameter_tokens(self, generated):
-        allowed_tokens = []
-
-        for name, tokens in self.parameter_tokens.items():
-
-            if name in self.finished_parameters:
-                continue
-
-            generated_array = np.array(generated)
-
-            if len(generated_array) > len(tokens):
-                continue
-
-            if np.array_equal(
-                tokens[:len(generated_array)],
-                generated_array
-            ):
-                if len(tokens) > len(generated_array):
-                    next_token = int(tokens[len(generated_array)])
-
-                    if next_token not in allowed_tokens:
-                        allowed_tokens.append(next_token)
-
-        return allowed_tokens
-
-
-    def get_allowed_tokens(self, state, generated):
-
-        if state == State.START:
-            return np.array(
-                self.model.encode("{")
-            )[0].tolist()
-
-        elif state == State.PARAMETER_NAME:
-            return self.get_next_parameter_tokens(generated)
-
-        elif state == State.PARAMETER_COLON:
-            return np.array(
-                self.model.encode(":")
-            )[0].tolist()
-
-        elif state == State.PARAMETER_VALUE:
-            return self.get_value_allowed_tokens()
-
-        elif state == State.COMMA:
-            return np.array(
-                self.model.encode(",")
-            )[0].tolist()
-
-        elif state == State.END:
-            return np.array(
-                self.model.encode("}")
-            )[0].tolist()
-
-        return []
-
-    def has_remaining_parameters(self):
-        return len(self.finished_parameters) < len(self.function.parameters)
-
-    def get_value_allowed_tokens(self):
-
-        parameter_type = self.function.parameters[
-            self.current_parameter
-        ].type
-
-        if parameter_type == "number":
-
-            allowed_tokens = self.get_number_tokens()
-
-            if self.has_next_parameter():
-
-                comma = np.array(
-                    self.model.encode(",")
-                )[0].tolist()
-
-                allowed_tokens.extend(comma)
-
-            else:
-
-                end = np.array(
-                    self.model.encode("}")
-                )[0].tolist()
-
-                allowed_tokens.extend(end)
-
-            return allowed_tokens
-
-        return []
-
-    def get_current_parameter_name(self):
-
-        current_tokens = np.array(
-            self.current_parameter_tokens
-        )
-
-        for name, tokens in self.parameter_tokens.items():
-
-            if np.array_equal(current_tokens, tokens):
-                return name
-
-        return None
-
-    def update_state(self, next_token):
-
-        if self.state == State.START:
-
-            self.state = State.PARAMETER_NAME
-            self.current_parameter_tokens = []
-
-        elif self.state == State.PARAMETER_NAME:
-
-            self.current_parameter_tokens.append(next_token)
-
-            parameter_name = self.get_current_parameter_name()
-
-            if parameter_name is not None:
-                self.current_parameter = parameter_name
-                self.state = State.PARAMETER_COLON
-
-        elif self.state == State.PARAMETER_COLON:
-
-            self.state = State.PARAMETER_VALUE
-
-        elif self.state == State.PARAMETER_VALUE:
-
-            comma = int(
-                np.array(self.model.encode(","))[0][0]
-            )
-
-            end = int(
-                np.array(self.model.encode("}"))[0][0]
-            )
-
-            if next_token == comma:
-                self.finished_parameters.append(
-                    self.current_parameter
-                )
-
-                self.current_parameter = None
-                self.current_parameter_tokens = []
-
-                if self.has_unfinished_parameters():
-                    self.state = State.PARAMETER_NAME
-                else:
-                    self.state = State.END
-
-            elif next_token == end:
-                self.finished_parameters.append(
-                    self.current_parameter
-                )
-
-                self.current_parameter = None
-                self.current_parameter_tokens = []
-
-                self.state = State.DONE
-
-    def has_unfinished_parameters(self):
-        for name in self.function.parameters:
-            if name not in self.finished_parameters:
-                return True
-        return False
-
-    def has_next_parameter(self):
-
-        for name in self.function.parameters:
-            if (
-                name != self.current_parameter
-                and name not in self.finished_parameters
-            ):
-                return True
-
-        return False
-
-    def get_number_tokens(self):
-        allowed_tokens = []
-
-        for digit in "0123456789":
-            token = np.array(
-                self.model.encode(digit)
-            )[0]
-
-            for token_id in token:
-                if int(token_id) not in allowed_tokens:
-                    allowed_tokens.append(int(token_id))
-
-        return allowed_tokens
-
-
-    ############ ==>>>  string
-
-    def get_allowed_sting_token():
-        ...
-
-    def get_string_tokens(self, value: str):
-        return np.array(
-            self.model.encode(f'"{value}')
-        )[0].tolist()
-
-
     def generate(self):
-
         prompt = self.build_prompt()
-        ids = self.encode_prompt(prompt)
-
-        generated = []
-
-        while self.state != State.DONE:
-
-            allowed_tokens = self.get_allowed_tokens(
-                self.state,
-                self.current_parameter_tokens
+        state = "start"
+        for parameter_name in self.function.parameters:
+            prompt = self.prompt_editor(prompt, parameter_name, state)
+            value = self.generate_value(
+                parameter_name, prompt
             )
+            prompt += str(value)
 
-            if not allowed_tokens:
-                raise ValueError(
-                    f"No allowed tokens for state: {self.state}"
-                )
+            self.generated_parameters[
+                parameter_name
+            ] = value
 
-            next_token = self.get_next_token(
-                ids,
-                allowed_tokens
-            )
+            state = "middle"
 
-            next_token = int(next_token)
-
-            ids.append(next_token)
-            generated.append(next_token)
-
-            self.update_state(next_token)
-
-        return self.model.decode(generated)
+        return self.generated_parameters

@@ -33,7 +33,8 @@ Available functions: '''
         return prompt
 
     def encode_prompt(self, prompt):
-        return self.model.encode(prompt)[0].tolist()
+        return np.array(
+            self.model.encode(prompt)[0]).tolist()
 
     def get_next_token(self, input_ids, generated):
         logits = self.model.get_logits_from_input_ids(input_ids)
@@ -63,7 +64,7 @@ Available functions: '''
 
         return allowed_tokens
 
-    def generate(self):
+    def generate(self) -> str:
         prompt = self.build_prompt()
         ids = self.encode_prompt(prompt)
 
@@ -79,9 +80,6 @@ Available functions: '''
 
             ids.append(next_token)
             generated.append(next_token)
-
-
-            print(np.array(self.model.encode("{"))[0])
 
             for tokens, function in zip(
                 self.functions_token,
