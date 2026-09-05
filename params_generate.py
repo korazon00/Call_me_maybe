@@ -7,9 +7,7 @@ class Generate_params:
         self.model = model
         self.function = function
         self.question = question
-
         self.generated_parameters = {}
-
 
 
     def build_prompt(self) -> str:
@@ -28,29 +26,23 @@ class Generate_params:
             {self.function.description}
 
             Example 1:
-
                 User prompt:
                 What is the weather in Tokyo in celsius?
-
                 Parameters:
                 location: "Tokyo"
                 unit: "celsius"
 
             Example 2:
-
                 User prompt:
                 Replace all digits in "I've 3 apples and 12 oranges" with NUM
-
                 Parameters:
                 source_string: "I've 3 apples and 12 oranges",
                 regex: "\\d+",
                 replacement: "NUM"
 
             Example 3:
-
                 User prompt:
                 Replace all vowels in 'Hello World' with '#'
-
                 Parameters:
                 source_string: "Hello World"
                 regex: "[aeiouAEIOU]"
@@ -58,7 +50,6 @@ class Generate_params:
 
 
             Rules:
-
             - Generate ONLY the parameters.
             - Use exactly the parameter names from the function.
             - Extract values from the user prompt.
@@ -68,7 +59,7 @@ class Generate_params:
 
             STRING PARAMETERS:
             - Extract the original string exactly as it appears in
-            the user prompt.
+              the user prompt.
             - Do not reverse, modify, escape, or transform the string.
             - Do not add or remove characters.
             - Keep punctuation and spaces unchanged.
@@ -79,7 +70,7 @@ class Generate_params:
 
             REGEX PARAMETERS:
             - Generate ONLY the regex pattern needed to match the
-            target described by the user.
+              target described by the user.
             - The regex must be the simplest exact pattern.
             - Do not add parentheses.
             - Do not add capturing groups.
@@ -127,8 +118,6 @@ class Generate_params:
 
         if type == "string":
             return []
-        
-    
 
     def get_number_tokens(self) -> list[int]:
         allowed_tokens = []

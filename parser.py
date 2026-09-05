@@ -5,7 +5,6 @@ import json
 class ParserError(Exception):
 	pass
 
-
 class Parameters(BaseModel):
 	type: str
 
