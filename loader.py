@@ -57,7 +57,7 @@ def parse_prompt(json_file: str) -> list[Prompt]:
     return prompts
 
 
-def validate_function(functions):
+def validate_function(functions: list[Function_definition]) -> None:
     funcs_names = []
     allowed_types = ["string", "number", "integer", "boolean"]
 
@@ -93,7 +93,7 @@ def validate_function(functions):
                 f"invalid returns type: {function.returns.type}"
             )
 
-def validate_prompt(prompts):
+def validate_prompt(prompts: list[Prompt]) -> None:
     prompts_texts = []
 
     for prompt in prompts:

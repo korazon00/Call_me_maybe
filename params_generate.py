@@ -1,4 +1,5 @@
 import numpy as np
+from typing import List, Dict, Any
 
 
 class Generate_params:
@@ -91,11 +92,11 @@ class Generate_params:
             Parameters:
             """
 
-    def encode_prompt(self, prompt: str) -> list:
+    def encode_prompt(self, prompt: str) -> List[int]:
         return np.array(
             self.model.encode(prompt)[0]).tolist()
 
-    def get_next_token(self, input_ids: list, allowed_tokens: list, type: str) -> int:
+    def get_next_token(self, input_ids: List[int], allowed_tokens: List[int], type: str) -> int:
         logits = self.model.get_logits_from_input_ids(input_ids)
         if type == 'string':
             return max(
@@ -106,7 +107,7 @@ class Generate_params:
                 allowed_tokens, key=lambda token_id: logits[token_id]
             )
 
-    def get_allowed_tokens(self, type) ->list:
+    def get_allowed_tokens(self, type: str) ->List[int]:
         if type == "number":
             return self.get_number_tokens()
         
@@ -119,7 +120,7 @@ class Generate_params:
         if type == "string":
             return []
 
-    def get_number_tokens(self) -> list[int]:
+    def get_number_tokens(self) -> List[int]:
         allowed_tokens = []
 
         for number in "-0123456789.":
@@ -130,7 +131,7 @@ class Generate_params:
 
         return allowed_tokens
 
-    def get_integer_tokens(self, pos: int = 0) -> list[int]:
+    def get_integer_tokens(self, pos: int = 0) -> List[int]:
         allowed_tokens = []
         integers = "-0123456789"
         
@@ -145,10 +146,10 @@ class Generate_params:
 
         return allowed_tokens
 
-    def get_string_tokens(self):
+    def get_string_tokens(self) -> List[int]:
         return []
     
-    def get_boolean_tokens(self):
+    def get_boolean_tokens(self) -> List[int]:
         allowed_tokens = []
 
         for element in ["true", "false"]:
@@ -159,7 +160,7 @@ class Generate_params:
 
         return allowed_tokens
 
-    def generate_value(self, parameter_name: str, prompt: str):
+    def generate_value(self, parameter_name: str, prompt: str) -> Any:
         ids = self.encode_prompt(prompt)
         param_type = self.function.parameters[parameter_name].type
         allowed_tokens = self.get_allowed_tokens(param_type)
@@ -213,7 +214,7 @@ class Generate_params:
         return prompt
 
 
-    def generate(self):
+    def generate(self) -> Dict:
         prompt = self.build_prompt()
         state = "start"
         for parameter_name in self.function.parameters:

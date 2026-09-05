@@ -12,7 +12,7 @@ class Func_name_generator():
         ]
 
 
-    def build_prompt(self):
+    def build_prompt(self) -> str:
         prompt = '''
 You are a function selector.
 
@@ -32,11 +32,11 @@ Available functions: '''
 
         return prompt
 
-    def encode_prompt(self, prompt):
+    def encode_prompt(self, prompt: str) -> list[int]:
         return np.array(
             self.model.encode(prompt)[0]).tolist()
 
-    def get_next_token(self, input_ids, generated):
+    def get_next_token(self, input_ids, generated: list[int]) -> int:
         logits = self.model.get_logits_from_input_ids(input_ids)
 
         allowed_tokens = self.get_allowed_tokens(generated)
@@ -49,7 +49,7 @@ Available functions: '''
             key=lambda token_id: logits[token_id]
         )
 
-    def get_allowed_tokens(self, generated):
+    def get_allowed_tokens(self, generated: list[int]) -> list[int]:
         allowed_tokens = []
 
         for tokens in self.functions_token:

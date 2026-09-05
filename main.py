@@ -4,7 +4,7 @@ from params_generate import Generate_params
 from function_name import Func_name_generator
 import json
 
-def main():
+def main() -> None:
     model = Small_LLM_Model()
 
     functions = load_functions(
@@ -50,4 +50,7 @@ def main():
     
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:
+        print("ERROR: ", e)
