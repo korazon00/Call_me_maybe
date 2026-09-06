@@ -1,16 +1,21 @@
 import numpy as np
+from typing import Any, List
+from parser import Function_definition, Prompt
+
 
 class Func_name_generator():
-    def __init__(self, model, functions, question):
+    def __init__(
+            self, model: Any,
+            functions: List[Function_definition],
+            question: Prompt) -> None:
         self.model = model
         self.functions = functions
         self.question = question
 
-        self.functions_token = [
+        self.functions_token: List[Any] = [
             np.array(model.encode(function.name))[0]
             for function in functions
         ]
-
 
     def build_prompt(self) -> str:
         prompt = '''
@@ -33,10 +38,15 @@ Available functions: '''
         return prompt
 
     def encode_prompt(self, prompt: str) -> list[int]:
-        return np.array(
+        encoded: List[int] = np.array(
             self.model.encode(prompt)[0]).tolist()
+        return encoded
 
-    def get_next_token(self, input_ids, generated: list[int]) -> int:
+    def get_next_token(
+            self,
+            input_ids: List[int],
+            generated: list[int]
+            ) -> int | None:
         logits = self.model.get_logits_from_input_ids(input_ids)
 
         allowed_tokens = self.get_allowed_tokens(generated)
@@ -50,7 +60,7 @@ Available functions: '''
         )
 
     def get_allowed_tokens(self, generated: list[int]) -> list[int]:
-        allowed_tokens = []
+        allowed_tokens: List[int] = []
 
         for tokens in self.functions_token:
 
@@ -68,7 +78,7 @@ Available functions: '''
         prompt = self.build_prompt()
         ids = self.encode_prompt(prompt)
 
-        generated = []
+        generated: List[int] = []
 
         while True:
             next_token = self.get_next_token(ids, generated)

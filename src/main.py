@@ -1,8 +1,9 @@
-from loader import load_functions, parse_prompt
+from .loader import load_functions, parse_prompt
 from llm_sdk import Small_LLM_Model
-from params_generate import Generate_params
-from function_name import Func_name_generator
+from .params_generate import Generate_params
+from .function_name import Func_name_generator
 import json
+
 
 def main() -> None:
     model = Small_LLM_Model()
@@ -36,7 +37,7 @@ def main() -> None:
             prompt
         )
         params = params_generator.generate()
-        
+
         result.append(
             {
                 "prompt": prompt.prompt,
@@ -47,10 +48,3 @@ def main() -> None:
 
     with open("output.json", "w") as file:
         json.dump(result, file, indent=4)
-    
-
-if __name__ == "__main__":
-    try:
-        main()
-    except Exception as e:
-        print("ERROR: ", e)

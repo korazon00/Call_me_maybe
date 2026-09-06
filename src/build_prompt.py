@@ -1,4 +1,4 @@
-from parser import Function_definition, Prompt
+from .parser import Function_definition, Prompt
 
 
 def build_prompt(

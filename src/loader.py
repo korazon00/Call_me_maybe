@@ -1,7 +1,7 @@
 import json
 from pydantic import ValidationError
-from parser import Function_definition, Prompt, ParserError
- 
+from .parser import Function_definition, Prompt, ParserError
+
 
 def load_functions(json_file: str) -> list[Function_definition]:
     try:
@@ -87,11 +87,11 @@ def validate_function(functions: list[Function_definition]) -> None:
                 )
             params_names.append(param_name)
 
-
         if function.returns.type not in allowed_types:
             raise ParserError(
                 f"invalid returns type: {function.returns.type}"
             )
+
 
 def validate_prompt(prompts: list[Prompt]) -> None:
     prompts_texts = []
