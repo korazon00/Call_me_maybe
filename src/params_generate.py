@@ -1,10 +1,11 @@
 import numpy as np
 from typing import List, Dict, Any
+from .parser import Prompt
 
 
 class Generate_params:
 
-    def __init__(self, model: Any, function: Any, question: str) -> None:
+    def __init__(self, model: Any, function: Any, question: Prompt) -> None:
         self.model = model
         self.function = function
         self.question = question

@@ -71,6 +71,7 @@ def check_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
     return obj
 
+
 def validate_function(functions: list[Function_definition]) -> None:
     funcs_names = []
     allowed_types = ["string", "number", "integer", "boolean"]
