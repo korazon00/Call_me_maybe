@@ -1,5 +1,5 @@
 from .loader import load_functions, parse_prompt
-from llm_sdk import Small_LLM_Model
+from llm_sdk.llm_sdk import Small_LLM_Model
 from .params_generate import Generate_params
 from .function_name import Func_name_generator
 import json
@@ -46,5 +46,8 @@ def main() -> None:
             }
         )
 
-    with open("output.json", "w") as file:
+    with open(
+        "data/output/function_calling_results.json",
+        "w"
+        ) as file:
         json.dump(result, file, indent=4)

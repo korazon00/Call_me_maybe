@@ -6,7 +6,9 @@ from .parser import Function_definition, Prompt, ParserError
 def load_functions(json_file: str) -> list[Function_definition]:
     try:
         with open(json_file, "r") as file:
-            data = json.load(file)
+            data = json.load(
+                file,
+                object_pairs_hook=check_duplicate_keys)
     except FileNotFoundError:
         raise ParserError("functions file not found")
     except json.JSONDecodeError:
@@ -31,7 +33,9 @@ def load_functions(json_file: str) -> list[Function_definition]:
 def parse_prompt(json_file: str) -> list[Prompt]:
     try:
         with open(json_file, "r") as file:
-            prompts = json.load(file)
+            prompts = json.load(
+                file,
+                object_pairs_hook=check_duplicate_keys)
     except FileNotFoundError:
         raise ParserError("prompt file not found")
     except json.JSONDecodeError:
@@ -57,6 +61,16 @@ def parse_prompt(json_file: str) -> list[Prompt]:
     return prompts
 
 
+def check_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    obj: dict[str, object] = {}
+
+    for key, value in pairs:
+        if key in obj:
+            raise ParserError(f"duplicate key: {key}")
+        obj[key] = value
+
+    return obj
+
 def validate_function(functions: list[Function_definition]) -> None:
     funcs_names = []
     allowed_types = ["string", "number", "integer", "boolean"]
@@ -79,14 +93,6 @@ def validate_function(functions: list[Function_definition]) -> None:
                     f"invalid parameter type: {parameter.type}"
                 )
 
-        params_names = []
-        for param_name in function.parameters.keys():
-            if param_name in params_names:
-                raise ParserError(
-                    f"duplicate parameter name: {param_name}"
-                )
-            params_names.append(param_name)
-
         if function.returns.type not in allowed_types:
             raise ParserError(
                 f"invalid returns type: {function.returns.type}"
@@ -94,16 +100,9 @@ def validate_function(functions: list[Function_definition]) -> None:
 
 
 def validate_prompt(prompts: list[Prompt]) -> None:
-    prompts_texts = []
 
     for prompt in prompts:
         if not prompt.prompt.strip():
             raise ParserError(
                 "prompt can't be empty"
             )
-
-        if prompt.prompt in prompts_texts:
-            raise ParserError(
-                f"duplicate prompt: {prompt.prompt}"
-            )
-        prompts_texts.append(prompt.prompt)

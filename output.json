@@ -1,10 +1,10 @@
 [
     {
-        "prompt": "What is the sum of 2 and 3?",
+        "prompt": "What is the sum of 2 and 33333333333?",
         "name": "fn_add_numbers",
         "parameters": {
-            "a": 2.0,
-            "b": 3.0
+            "a": 2.3333333333333332e+36,
+            "b": 3.3
         }
     }
 ]

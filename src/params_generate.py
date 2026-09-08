@@ -171,7 +171,7 @@ class Generate_params:
         generated: List[int] = []
         quote_token = self.model.encode('"')[0].item()
         started = False
-        len_prompt = len(prompt)
+        len_prompt = len(self.question.prompt)
 
         while (len(generated) < len_prompt):
             if started:
