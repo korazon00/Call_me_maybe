@@ -1,6 +1,6 @@
 import numpy as np
 from typing import List, Dict, Any
-from .parser import Prompt
+from .parser_classes import Prompt
 
 
 class Generate_params:

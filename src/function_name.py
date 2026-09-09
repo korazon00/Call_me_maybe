@@ -1,6 +1,6 @@
 import numpy as np
 from typing import Any, List
-from .parser import Function_definition, Prompt
+from .parser_classes import Function_definition, Prompt
 
 
 class Func_name_generator():

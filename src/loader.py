@@ -1,6 +1,6 @@
 import json
 from pydantic import ValidationError
-from .parser import Function_definition, Prompt, ParserError
+from .parser_classes import Function_definition, Prompt, ParserError
 
 
 def load_functions(json_file: str) -> list[Function_definition]:
