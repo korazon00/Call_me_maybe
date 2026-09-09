@@ -4,6 +4,19 @@ from .parser_classes import Function_definition, Prompt, ParserError
 
 
 def load_functions(json_file: str) -> list[Function_definition]:
+    """Load and validate function definitions from a JSON file.
+
+    Args:
+        json_file: Path to the JSON file containing function definitions.
+
+    Returns:
+        A list of validated function definitions.
+
+    Raises:
+        ParserError: If the file is not found, contains invalid JSON,
+            is empty, contains invalid function definitions, or contains
+            invalid or duplicate function information.
+    """
     try:
         with open(json_file, "r") as file:
             data = json.load(
@@ -31,6 +44,18 @@ def load_functions(json_file: str) -> list[Function_definition]:
 
 
 def load_prompts(json_file: str) -> list[Prompt]:
+    """Load and validate prompts from a JSON file.
+
+    Args:
+        json_file: Path to the JSON file containing prompts.
+
+    Returns:
+        A list of validated prompts.
+
+    Raises:
+        ParserError: If the file is not found, contains invalid JSON,
+            is empty, or contains invalid prompt data.
+    """
     try:
         with open(json_file, "r") as file:
             prompts = json.load(
@@ -62,6 +87,17 @@ def load_prompts(json_file: str) -> list[Prompt]:
 
 
 def check_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    """Check for duplicate keys while parsing a JSON object.
+
+    Args:
+        pairs: Key-value pairs extracted from a JSON object.
+
+    Returns:
+        A dictionary containing the parsed key-value pairs.
+
+    Raises:
+        ParserError: If a duplicate key is found.
+    """
     obj: dict[str, object] = {}
 
     for key, value in pairs:
@@ -73,13 +109,22 @@ def check_duplicate_keys(pairs: list[tuple[str, object]]) -> dict[str, object]:
 
 
 def validate_function(functions: list[Function_definition]) -> None:
+    """Validate function definitions and their parameter types.
+
+    Args:
+        functions: A list of function definitions to validate.
+
+    Raises:
+        ParserError: If a function has an empty or duplicate name,
+            an invalid parameter type, or an invalid return type.
+    """
     funcs_names = []
     allowed_types = ["string", "number", "integer", "boolean"]
 
     for function in functions:
-        if not function.name.strip():
+        if not function.name.isidentifier():
             raise ParserError(
-                "name of function can't empty"
+                f"invalid function name: {function.name}"
             )
 
         if function.name in funcs_names:
@@ -101,7 +146,14 @@ def validate_function(functions: list[Function_definition]) -> None:
 
 
 def validate_prompt(prompts: list[Prompt]) -> None:
+    """Validate that prompts are not empty.
 
+    Args:
+        prompts: A list of prompts to validate.
+
+    Raises:
+        ParserError: If a prompt is empty or contains only whitespace.
+    """
     for prompt in prompts:
         if not prompt.prompt.strip():
             raise ParserError(

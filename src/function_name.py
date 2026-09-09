@@ -4,10 +4,23 @@ from .parser_classes import Function_definition, Prompt
 
 
 class Func_name_generator():
+    """Generate the function name that best matches a user prompt.
+
+    The generator uses the language model's token logits to select tokens
+    from the available function names. At each step, only tokens that can
+    form one of the available function names are considered.
+    """
     def __init__(
             self, model: Any,
             functions: List[Function_definition],
             question: Prompt) -> None:
+        """Initialize the function name generator.
+
+        Args:
+            model: Language model used to encode prompts and obtain logits.
+            functions: List of available function definitions.
+            question: User prompt from which the function is selected.
+        """
         self.model = model
         self.functions = functions
         self.question = question
@@ -18,6 +31,14 @@ class Func_name_generator():
         ]
 
     def build_prompt(self) -> str:
+        """Build the prompt used to select a function.
+
+        The prompt contains the available function names and descriptions,
+        followed by the user's question.
+
+        Returns:
+            The formatted prompt string sent to the language model.
+        """
         prompt = '''
 You are a function selector.
 
@@ -38,6 +59,14 @@ Available functions: '''
         return prompt
 
     def encode_prompt(self, prompt: str) -> list[int]:
+        """Encode a prompt into a list of token IDs.
+
+        Args:
+            prompt: Text prompt to encode.
+
+        Returns:
+            A list of integer token IDs representing the prompt.
+        """
         encoded: List[int] = np.array(
             self.model.encode(prompt)[0]).tolist()
         return encoded
@@ -47,6 +76,19 @@ Available functions: '''
             input_ids: List[int],
             generated: list[int]
             ) -> int | None:
+        """Select the most likely allowed next token.
+
+        The model's logits are used to select the token with the highest
+        score among the tokens that can continue an available function name.
+
+        Args:
+            input_ids: Token IDs of the current model input.
+            generated: Token IDs generated so far for the function name.
+
+        Returns:
+            The token ID with the highest logit among allowed tokens, or
+            None if no valid continuation exists.
+        """
         logits = self.model.get_logits_from_input_ids(input_ids)
 
         allowed_tokens = self.get_allowed_tokens(generated)
@@ -60,6 +102,15 @@ Available functions: '''
         )
 
     def get_allowed_tokens(self, generated: list[int]) -> list[int]:
+        """Find tokens that can continue the generated function name.
+
+        Args:
+            generated: Token IDs generated so far for the function name.
+
+        Returns:
+            A list of token IDs that can be the next token of at least one
+            available function name.
+        """
         allowed_tokens: List[int] = []
 
         for tokens in self.functions_token:
@@ -75,6 +126,12 @@ Available functions: '''
         return allowed_tokens
 
     def generate(self) -> str:
+        """Generate the name of the function matching the user prompt.
+
+        Returns:
+            The selected function name, or ``"NONE"`` if no available
+            function can be generated from the model's output.
+        """
         prompt = self.build_prompt()
         ids = self.encode_prompt(prompt)
 

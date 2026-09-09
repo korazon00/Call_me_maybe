@@ -7,6 +7,15 @@ import os
 
 
 def main() -> None:
+    """Run the function-calling pipeline.
+
+    Loads the function definitions and test prompts, uses the language model
+    to identify the appropriate function and generate its parameters, then
+    saves the results to a JSON output file.
+
+    Returns:
+        None: The function writes the generated results to a JSON file.
+    """
     model = Small_LLM_Model()
 
     functions = load_functions(

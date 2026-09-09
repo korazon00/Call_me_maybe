@@ -4,15 +4,35 @@ from .parser_classes import Prompt
 
 
 class Generate_params:
+    """Generate parameter values required to call a function.
 
+    The generator uses a language model to extract parameter values from
+    a user prompt while restricting generated tokens according to each
+    parameter's expected type.
+    """
     def __init__(self, model: Any, function: Any, question: Prompt) -> None:
+        """Initialize the parameter generator.
+
+        Args:
+            model: Language model used to encode prompts and generate tokens.
+            function: Function definition whose parameters must be generated.
+            question: User prompt containing the values to extract.
+        """
         self.model = model
         self.function = function
         self.question = question
         self.generated_parameters: Dict[str, Any] = {}
 
     def build_prompt(self) -> str:
+        """Build the prompt used to extract function parameters.
 
+        The prompt provides the model with the function definition,
+        parameter descriptions, examples, and rules for extracting
+        parameter values from the user's request.
+
+        Returns:
+            The formatted prompt string used for parameter generation.
+        """
         return f"""
             You are a function-calling assistant that
             extracts the parameters needed to call a function.
@@ -93,6 +113,14 @@ class Generate_params:
             """
 
     def encode_prompt(self, prompt: str) -> List[int]:
+        """Encode a prompt into a list of token IDs.
+
+        Args:
+            prompt: Text prompt to encode.
+
+        Returns:
+            A list of integer token IDs representing the prompt.
+        """
         encoded: List[int] = np.array(
             self.model.encode(prompt)[0]).tolist()
         return encoded
@@ -100,6 +128,19 @@ class Generate_params:
     def get_next_token(
             self, input_ids: List[int], allowed_tokens: List[int], type: str
             ) -> int:
+        """Select the most likely next token according to the parameter type.
+
+        For string parameters, all model tokens are considered. For other
+        parameter types, only tokens from the allowed token list are considered
+
+        Args:
+            input_ids: Token IDs representing the current model input.
+            allowed_tokens: Token IDs allowed for the current parameter type.
+            type: Parameter data type used to determine token restrictions.
+
+        Returns:
+            The token ID with the highest model logit among the allowed tokens.
+        """
         logits = self.model.get_logits_from_input_ids(input_ids)
         if type == 'string':
             return max(
@@ -111,6 +152,15 @@ class Generate_params:
             )
 
     def get_allowed_tokens(self, type: str) -> Any:
+        """Get the allowed tokens for a parameter type.
+
+        Args:
+            type: Parameter data type, such as number, integer, boolean,
+                or string.
+
+        Returns:
+            A collection of token IDs allowed for the given parameter type.
+        """
         if type == "number":
             return self.get_number_tokens()
 
@@ -124,6 +174,12 @@ class Generate_params:
             return []
 
     def get_number_tokens(self) -> List[int]:
+        """Get token IDs that can be used to generate a number.
+
+        Returns:
+            A list of unique token IDs representing digits, a negative sign,
+            and a decimal point.
+        """
         allowed_tokens = []
 
         for number in "-0123456789.":
@@ -135,6 +191,15 @@ class Generate_params:
         return allowed_tokens
 
     def get_integer_tokens(self, pos: int = 0) -> List[int]:
+        """Get token IDs that can be used to generate an integer.
+
+        Args:
+            pos: Position indicator used to determine whether the negative
+                sign should be allowed. A non-zero value excludes the sign.
+
+        Returns:
+            A list of unique token IDs representing valid integer characters.
+        """
         allowed_tokens = []
         integers = "-0123456789"
 
@@ -150,9 +215,20 @@ class Generate_params:
         return allowed_tokens
 
     def get_string_tokens(self) -> List[int]:
+        """Get allowed token IDs for string parameters.
+
+        Returns:
+            An empty list because string parameters do not use a restricted
+            token set.
+        """
         return []
 
     def get_boolean_tokens(self) -> List[int]:
+        """Get token IDs that can represent boolean values.
+
+        Returns:
+            A list of unique token IDs representing supported boolean values.
+        """
         allowed_tokens = []
 
         for element in ["true",
@@ -166,6 +242,15 @@ class Generate_params:
         return allowed_tokens
 
     def generate_value(self, parameter_name: str, prompt: str) -> Any:
+        """Generate a value for a specific function parameter.
+
+        Args:
+            parameter_name: Name of the parameter whose value is generated.
+            prompt: Prompt containing the function and parameter information.
+
+        Returns:
+            The generated parameter value converted to its expected type.
+        """
         ids = self.encode_prompt(prompt)
         param_type = self.function.parameters[parameter_name].type
         allowed_tokens = self.get_allowed_tokens(param_type)
@@ -210,6 +295,17 @@ class Generate_params:
         return value.strip("()").lstrip()
 
     def prompt_editor(self, prompt: str, param_name: str, state: str) -> str:
+        """Add a parameter entry to the parameter-generation prompt.
+
+        Args:
+            prompt: Current prompt text.
+            param_name: Name of the parameter to add.
+            state: Current prompt state, determining whether the parameter
+                is the first parameter or follows another parameter.
+
+        Returns:
+            The updated prompt containing the parameter name and formatting.
+        """
         if state == "start":
             prompt += "{" + f'"{param_name}": "'
         elif state == "middle":
@@ -218,6 +314,11 @@ class Generate_params:
         return prompt
 
     def generate(self) -> Dict:
+        """Generate values for all parameters of the selected function.
+
+        Returns:
+            A dictionary mapping parameter names to their generated values.
+        """
         prompt = self.build_prompt()
         state = "start"
         for parameter_name in self.function.parameters:

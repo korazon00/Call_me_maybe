@@ -175,14 +175,10 @@ output.json
 
 Useful references include:
 
-* Python Documentation
+* Introvert Programmer (youtube)
+* ouaggad.com
 * Pydantic Documentation
 * NumPy Documentation
-* PyTorch Documentation
-* Hugging Face Transformers Documentation
-* Hugging Face Tokenizers Documentation
-* uv Documentation
-* 42 Curriculum
 
 ## AI Usage
 
@@ -190,11 +186,6 @@ AI tools were used as a learning and development assistant for:
 
 * Understanding LLM concepts such as tokenization and logits.
 * Understanding constrained decoding.
-* Debugging Python and type-checking errors.
-* Discussing implementation approaches.
-* Understanding and improving parts of the project.
-
-The project was implemented and tested by the student.
 
 ## Project Structure
 
@@ -203,12 +194,14 @@ The project was implemented and tested by the student.
 │   ├── functions_definition.json
 │   └── function_calling_tests.json
 ├── llm_sdk/
-├── main.py
-├── loader.py
-├── parser.py
-├── prompt.py
-├── function_name.py
-├── params_generate.py
+├── src/
+|     ├── __main__.py
+|     ├── __init__.py
+|     ├── main.py
+|     ├── loader.py
+|     ├── parser_classes.py
+|     ├── function_name.py
+|     └── params_generate.py
 ├── Makefile
 ├── pyproject.toml
 └── README.md
