@@ -1,3 +1,6 @@
+export UV_CACHE_DIR=/goinfre/faeljedd/.uv-cache
+export HF_HOME=/goinfre/faeljedd/.hf
+
 install:
 	uv sync
 

@@ -1,9 +1,10 @@
 from .loader import load_functions, load_prompts
-from llm_sdk import Small_LLM_Model
+from llm_sdk import Small_LLM_Model  # type: ignore
 from .params_generate import Generate_params
 from .function_name import Func_name_generator
 import json
 import os
+import time
 
 
 def main() -> None:
@@ -27,6 +28,7 @@ def main() -> None:
     )
 
     result = []
+    start = time.perf_counter()
     for prompt in prompts:
         fun_generator = Func_name_generator(
             model,
@@ -55,6 +57,8 @@ def main() -> None:
                 "parameters": params
             }
         )
+    end = time.perf_counter()
+    print(f"\n Generation time: {(end - start)/60}")
 
     path: str = "data/output"
     os.makedirs(path, exist_ok=True)
