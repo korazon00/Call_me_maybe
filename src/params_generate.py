@@ -170,7 +170,7 @@ class Generate_params:
         param_type = self.function.parameters[parameter_name].type
         allowed_tokens = self.get_allowed_tokens(param_type)
         generated: List[int] = []
-        quote_token = self.model.encode('"')[0].item()
+        quote_token = int(self.model.encode('"')[0])
         started = False
         len_prompt = len(self.question.prompt)
 

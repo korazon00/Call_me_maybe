@@ -30,7 +30,7 @@ def load_functions(json_file: str) -> list[Function_definition]:
     return functions
 
 
-def parse_prompt(json_file: str) -> list[Prompt]:
+def load_prompts(json_file: str) -> list[Prompt]:
     try:
         with open(json_file, "r") as file:
             prompts = json.load(

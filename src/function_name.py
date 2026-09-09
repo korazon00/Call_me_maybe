@@ -86,8 +86,6 @@ Available functions: '''
             if next_token is None:
                 return "NONE"
 
-            next_token = int(next_token)
-
             ids.append(next_token)
             generated.append(next_token)
 

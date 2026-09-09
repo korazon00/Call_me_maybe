@@ -1,4 +1,4 @@
-from .loader import load_functions, parse_prompt
+from .loader import load_functions, load_prompts
 from llm_sdk import Small_LLM_Model
 from .params_generate import Generate_params
 from .function_name import Func_name_generator
@@ -13,7 +13,7 @@ def main() -> None:
         "data/input/functions_definition.json"
     )
 
-    prompts = parse_prompt(
+    prompts = load_prompts(
         "data/input/function_calling_tests.json"
     )
 
