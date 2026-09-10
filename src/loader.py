@@ -1,4 +1,5 @@
 import json
+import keyword
 from pydantic import ValidationError
 from .parser_classes import Function_definition, Prompt, ParserError
 
@@ -22,6 +23,8 @@ def load_functions(json_file: str) -> list[Function_definition]:
             data = json.load(
                 file,
                 object_pairs_hook=check_duplicate_keys)
+            if isinstance(data, dict):
+                data = [data]
     except FileNotFoundError:
         raise ParserError("functions file not found")
     except json.JSONDecodeError:
@@ -61,6 +64,8 @@ def load_prompts(json_file: str) -> list[Prompt]:
             prompts = json.load(
                 file,
                 object_pairs_hook=check_duplicate_keys)
+            if isinstance(prompts, dict):
+                prompts = [prompts]
     except FileNotFoundError:
         raise ParserError("prompt file not found")
     except json.JSONDecodeError:
@@ -125,6 +130,16 @@ def validate_function(functions: list[Function_definition]) -> None:
         if not function.name.isidentifier():
             raise ParserError(
                 f"invalid function name: {function.name}"
+            )
+
+        if keyword.iskeyword(function.name):
+            raise ParserError(
+                f"invalid function name: {function.name}"
+            )
+        
+        if not function.description.strip():
+            raise ParserError(
+                f"description can't be empty"
             )
 
         if function.name in funcs_names:
