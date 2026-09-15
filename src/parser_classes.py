@@ -1,4 +1,5 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
+from argparse import ArgumentParser
 
 
 class ParserError(Exception):
@@ -24,7 +25,7 @@ class Function_definition(BaseModel):
         parameters: A mapping of parameter names to their type definitions.
         returns: The type definition of the function's return value.
     """
-
+    model_config = ConfigDict(extra="forbid")
     name: str
 
     description: str
@@ -41,4 +42,46 @@ class Prompt(BaseModel):
         prompt: The text of the user's request.
     """
 
+    model_config = ConfigDict(extra="forbid")
+
     prompt: str
+
+
+class Parser():
+    """Parse and store command-line arguments for the application.
+
+    This class handles the command-line options used to specify the input
+    file, output file, and function definitions file.
+
+    Attributes:
+        input (str): Path to the input file.
+        output (str): Path to the output file.
+        functions_definition (str): Path to the function definitions file.
+    """
+    def get_arguments(self) -> None:
+        """Parse command-line arguments and store their values.
+
+        The method reads the optional command-line arguments for the input
+        file, output file, and function definitions file. If an argument is
+        not provided, its default path is used.
+
+        Returns:
+            None: The parsed arguments are stored as instance attributes.
+        """
+
+        parser = ArgumentParser()
+        parser.add_argument(
+            "--input",
+            default="data/input/function_calling_tests.json")
+        parser.add_argument(
+            "--output",
+            default="data/output/function_calls.json")
+        parser.add_argument(
+            "--functions_definition",
+            default="data/input/functions_definition.json")
+
+        arguments = parser.parse_args()
+
+        self.input: str = arguments.input
+        self.output: str = arguments.output
+        self.functions_definition: str = arguments.functions_definition

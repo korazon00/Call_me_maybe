@@ -183,7 +183,7 @@ class Generate_params:
         allowed_tokens = []
 
         for number in "-0123456789.":
-            token = self.model.encode(number)[0].item()
+            token = int(self.model.encode(number)[0])
 
             if token not in allowed_tokens:
                 allowed_tokens.append(token)
@@ -207,7 +207,7 @@ class Generate_params:
             integers = "0123456789"
 
         for number in integers:
-            token = self.model.encode(number)[0].item()
+            token = int(self.model.encode(number)[0])
 
             if token not in allowed_tokens:
                 allowed_tokens.append(token)
@@ -234,7 +234,7 @@ class Generate_params:
         for element in ["true",
                         "false",
                         "True", "False", "TRUE", "FALSE", '0', '1']:
-            token = self.model.encode(element)[0].item()
+            token = int(self.model.encode(element)[0])
 
             if token not in allowed_tokens:
                 allowed_tokens.append(token)
@@ -290,7 +290,7 @@ class Generate_params:
             return float(value)
 
         if param_type == "boolean":
-            return value.lower() == "true"
+            return value.lower() in ["true", "True", 1]
 
         return value.strip("()").lstrip()
 

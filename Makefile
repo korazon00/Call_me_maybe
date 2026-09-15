@@ -1,7 +1,9 @@
 export UV_CACHE_DIR=/goinfre/faeljedd/.uv-cache
 export HF_HOME=/goinfre/faeljedd/.hf
+export UV_PROJECT_ENVIRONMENT=/goinfre/faeljedd/venvs/
 
 install:
+	-pip install uv
 	uv sync
 
 run:

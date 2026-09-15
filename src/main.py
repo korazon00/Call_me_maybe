@@ -2,6 +2,7 @@ from .loader import load_functions, load_prompts
 from llm_sdk import Small_LLM_Model  # type: ignore
 from .params_generate import Generate_params
 from .function_name import Func_name_generator
+from .parser_classes import Parser
 import json
 import os
 import time
@@ -17,15 +18,19 @@ def main() -> None:
     Returns:
         None: The function writes the generated results to a JSON file.
     """
-    model = Small_LLM_Model()
+
+    parser = Parser()
+    parser.get_arguments()
 
     functions = load_functions(
-        "data/input/functions_definition.json"
+        parser.functions_definition
     )
 
     prompts = load_prompts(
-        "data/input/function_calling_tests.json"
+        parser.input
     )
+
+    model = Small_LLM_Model()
 
     result = []
     start = time.perf_counter()
@@ -58,10 +63,12 @@ def main() -> None:
             }
         )
     end = time.perf_counter()
-    print(f"\n Generation time: {(end - start)/60}")
+    gen_time = end - start
+    minute, second = divmod(gen_time, 60)
+    print(f"\n Generation time: {int(minute)}m {second:.2f}s")
 
     path: str = "data/output"
     os.makedirs(path, exist_ok=True)
 
-    with open("data/output/function_calling_results.json", "w") as file:
+    with open(parser.output, "w") as file:
         json.dump(result, file, indent=4)

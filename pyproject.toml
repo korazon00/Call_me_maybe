@@ -15,3 +15,8 @@ members = ["llm_sdk"]
 
 [tool.uv.sources]
 llm-sdk = { workspace = true }
+
+[dependency-groups]
+dev = [
+    "mypy>=2.3.1",
+]

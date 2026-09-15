@@ -136,10 +136,10 @@ def validate_function(functions: list[Function_definition]) -> None:
             raise ParserError(
                 f"invalid function name: {function.name}"
             )
-        
+
         if not function.description.strip():
             raise ParserError(
-                f"description can't be empty"
+                "description can't be empty"
             )
 
         if function.name in funcs_names:
