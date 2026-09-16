@@ -51,7 +51,7 @@ boolean  → true, false, True, False, TRUE, FALSE, 0, 1
 string   → generated from the model vocabulary
 ```
 
-## Algorithm: Constrained Decoding
+## Algorithm explanation
 
 The model produces logits for the next token. Instead of selecting from the entire vocabulary, the program selects the highest-logit token from the allowed tokens:
 

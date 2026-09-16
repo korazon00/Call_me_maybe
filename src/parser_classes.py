@@ -1,6 +1,6 @@
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, model_validator
 from argparse import ArgumentParser
-
+from typing import Literal
 
 class ParserError(Exception):
     """Exception raised when a parsing error occurs."""
@@ -13,7 +13,10 @@ class Parameters(BaseModel):
         type: The data type of the parameter.
     """
 
-    type: str
+    model_config = ConfigDict(extra="forbid")
+
+    type: Literal['number', 'integer', 'bool', 'string', 'null'] 
+
 
 
 class Function_definition(BaseModel):
@@ -33,6 +36,12 @@ class Function_definition(BaseModel):
     parameters: dict[str, Parameters]
 
     returns: Parameters
+    # @model_validator(mode='after')
+    # def after_validation(self):
+    #     for k in self.parameters.keys():
+    #         if not k.isidentifier():
+    #             raise ValueError(f"'{k}' is not a valid identifier")
+    #     return self
 
 
 class Prompt(BaseModel):
@@ -45,7 +54,6 @@ class Prompt(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     prompt: str
-
 
 class Parser():
     """Parse and store command-line arguments for the application.
@@ -75,7 +83,7 @@ class Parser():
             default="data/input/function_calling_tests.json")
         parser.add_argument(
             "--output",
-            default="data/output/function_calls.json")
+            default="data/output/function_calling_results.json")
         parser.add_argument(
             "--functions_definition",
             default="data/input/functions_definition.json")

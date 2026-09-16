@@ -141,6 +141,10 @@ def validate_function(functions: list[Function_definition]) -> None:
             raise ParserError(
                 "description can't be empty"
             )
+        
+        for k in function.parameters.keys():
+            if not k.isidentifier():
+                raise ValueError(f"'{k}' is not a valid identifier")
 
         if function.name in funcs_names:
             raise ParserError(
