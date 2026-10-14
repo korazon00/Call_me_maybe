@@ -1,5 +1,0 @@
-do not accept empty strings in any of the schema attributes (name, description, param name/value, return value)
-make sure no extra fields in any of the schema
-make lint
-moulinette > 90, private
-don't push output

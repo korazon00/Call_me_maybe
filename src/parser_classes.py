@@ -1,6 +1,14 @@
-from pydantic import BaseModel, ConfigDict, model_validator
+"""Define data models and command-line argument parsing.
+
+This module provides Pydantic models for function definitions,
+parameters, and user prompts. It also defines custom exceptions
+and handles command-line arguments for the application.
+"""
+
+from pydantic import BaseModel, ConfigDict
 from argparse import ArgumentParser
 from typing import Literal
+
 
 class ParserError(Exception):
     """Exception raised when a parsing error occurs."""
@@ -15,8 +23,7 @@ class Parameters(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    type: Literal['number', 'integer', 'bool', 'string', 'null'] 
-
+    type: Literal['number', 'integer', 'boolean', 'string', 'null']
 
 
 class Function_definition(BaseModel):
@@ -36,12 +43,6 @@ class Function_definition(BaseModel):
     parameters: dict[str, Parameters]
 
     returns: Parameters
-    # @model_validator(mode='after')
-    # def after_validation(self):
-    #     for k in self.parameters.keys():
-    #         if not k.isidentifier():
-    #             raise ValueError(f"'{k}' is not a valid identifier")
-    #     return self
 
 
 class Prompt(BaseModel):
@@ -54,6 +55,7 @@ class Prompt(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     prompt: str
+
 
 class Parser():
     """Parse and store command-line arguments for the application.

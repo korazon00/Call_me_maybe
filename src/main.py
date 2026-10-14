@@ -1,3 +1,10 @@
+"""Run the function-calling pipeline.
+
+This module loads function definitions and user prompts,
+uses a language model to select functions and generate parameters,
+and saves the results to a JSON output file.
+"""
+
 from .loader import load_functions, load_prompts
 from llm_sdk import Small_LLM_Model  # type: ignore
 from .params_generate import Generate_params

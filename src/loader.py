@@ -1,3 +1,10 @@
+"""Load and validate function definitions and prompts from JSON files.
+
+This module provides functions to read JSON files, validate their
+content using Pydantic models, and check for duplicate keys and
+invalid function or prompt data.
+"""
+
 import json
 import keyword
 from pydantic import ValidationError
@@ -141,10 +148,10 @@ def validate_function(functions: list[Function_definition]) -> None:
             raise ParserError(
                 "description can't be empty"
             )
-        
+
         for k in function.parameters.keys():
             if not k.isidentifier():
-                raise ValueError(f"'{k}' is not a valid identifier")
+                raise ParserError(f"'{k}' is not a valid identifier")
 
         if function.name in funcs_names:
             raise ParserError(

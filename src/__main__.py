@@ -1,3 +1,9 @@
+"""Run the call_me_maybe application as a Python module.
+
+This module serves as the entry point of the application.
+It calls the main function and handles runtime errors.
+"""
+
 from .main import main
 
 

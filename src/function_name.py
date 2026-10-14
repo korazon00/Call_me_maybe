@@ -1,3 +1,10 @@
+"""Generate function names using a language model.
+
+This module provides a class that selects the most appropriate function
+name for a user prompt by using the model's token logits and restricting
+the generation to valid function names.
+"""
+
 import numpy as np
 from typing import Any, List
 from .parser_classes import Function_definition, Prompt
@@ -75,7 +82,7 @@ Available functions: '''
             self,
             input_ids: List[int],
             generated: list[int]
-            ) -> int | None:
+            ) -> int:
         """Select the most likely allowed next token.
 
         The model's logits are used to select the token with the highest
@@ -92,9 +99,6 @@ Available functions: '''
         logits = self.model.get_logits_from_input_ids(input_ids)
 
         allowed_tokens = self.get_allowed_tokens(generated)
-
-        if not allowed_tokens:
-            return None
 
         return max(
             allowed_tokens,
@@ -133,15 +137,12 @@ Available functions: '''
             function can be generated from the model's output.
         """
         prompt = self.build_prompt()
-        ids = self.encode_prompt(prompt)
+        ids: List[int] = self.encode_prompt(prompt)
 
         generated: List[int] = []
 
         while True:
-            next_token = self.get_next_token(ids, generated)
-
-            if next_token is None:
-                return "NONE"
+            next_token: int = self.get_next_token(ids, generated)
 
             ids.append(next_token)
             generated.append(next_token)

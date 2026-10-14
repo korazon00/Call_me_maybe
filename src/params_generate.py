@@ -1,3 +1,10 @@
+"""Generate function parameters using a language model.
+
+This module provides a class that extracts parameter values from
+user prompts using model logits and token restrictions based on
+the expected parameter types.
+"""
+
 import numpy as np
 from typing import List, Dict, Any
 from .parser_classes import Prompt
